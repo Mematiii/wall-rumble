@@ -1,0 +1,7 @@
+{
+  "appId": "com.mematiii.wallrumble",
+  "appName": "Wall Rumble",
+  "webDir": "www",
+  "backgroundColor": "#2b1714",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#2b1714", "allowsLinkPreview": false }
+}
