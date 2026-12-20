@@ -231,7 +231,7 @@ function stepF(f,dt){
    if(f.tum){f.tum=0;f.hurt=0;f.down=.5;f.safe=.75;f.rot=-Math.PI/2+((f.rot+Math.PI/2)%TAU>.9?0:(f.rot+Math.PI/2)%TAU);sfx('thud',.8,1,px,.1);smoke(f.x,h.y,9);shake=Math.max(shake,7);f.vx*=.6}
    else if(fall>B*4.5){f.land=.15;smoke(f.x,h.y,5);sfx('land',.35,1,px)}
    if(f.ak==='dive'||f.ak==='air')f.at=Math.min(f.at,.06)}}
- else{f.y=ny;if(f.on){f.on=null;f.jumps=Math.min(f.jumps,1)}}
+ else{f.y=Math.min(ny,floor().y);if(f.on){f.on=null;f.jumps=Math.min(f.jumps,1)}}
  if(f.y-B<0&&!f.tum){f.y=B;f.vy=Math.max(0,f.vy)}else if(f.y<B*.6){f.y=B*.6;f.vy=Math.max(0,f.vy)}
  const was=f.ph;f.ph+=Math.abs(f.vx)/B*dt/1.5;if(f.on&&Math.abs(f.vx)>B*2&&(f.ph*2|0)!==(was*2|0))sfx('step',.12,1,px);
  f.cheer=phase==='over'&&phT<1.7||phase==='done'?f.cheer+dt:0;
