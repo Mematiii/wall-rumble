@@ -27,7 +27,7 @@ if(ROLE==='display'){
 }else{
 /* ---------- saved settings ---------- */
 try{const o=parse(localStorage.getItem('wr2')||'{}');for(const k of['wall','boxes','photoR','lvl','size','snd','pin'])if(o[k]!==undefined)S[k]=o[k];const p=localStorage.getItem('wr2-photo');if(p){photo=new Image();photo.onload=()=>layout();photo.src=p}}catch(e){}
-if(S.wall!=='photo'||!photo)S.wall='demo';S.boxes.demo=S.boxes.demo||DEMO;
+if(!ROOMS[S.wall]&&(S.wall!=='photo'||!photo))S.wall='living';for(const k of['photo','proj'])S.boxes[k]=okBoxes(S.boxes[k]);delete S.boxes.demo;
 const save=()=>{try{const{wall,boxes,photoR,lvl,size,snd,pin}=S;localStorage.setItem('wr2',J({wall,boxes,photoR,lvl,size,snd,pin}))}catch(e){}};
 let tt;const toast=t=>{const s=document.createElement('span');s.textContent=t;$('toast').replaceChildren(s);clearTimeout(tt);tt=setTimeout(()=>$('toast').replaceChildren(),3200)};
 const call=(n,a={})=>{if(!link||!link[n])return Promise.resolve({});try{return Promise.resolve(link[n](a)).catch(()=>({}))}catch(e){return Promise.resolve({})}};
@@ -42,17 +42,18 @@ function go(s){const from=scr;scr=s;for(const e of document.querySelectorAll('#p
  if(s==='edit'){hist=[];sel=-1;enter('edit');$('ehelp').textContent=ext?'Drag the corners to fit the wall. Then draw a box over each real frame, shelf or cabinet.':'Draw a box over each frame, shelf or cabinet. Tap one to move or resize it.';sync()}
  else if(from==='edit'){enter('home');sync()}
  fit();draws()}
-function draws(){document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.lvl));$('snd').setAttribute('aria-pressed',S.snd);$('snd').textContent=S.snd?'Sound on':'Sound off';$('size').value=S.size;
- $('demo').setAttribute('aria-pressed',S.wall==='demo');$('photo').setAttribute('aria-pressed',S.wall==='photo');
- $('wallname').textContent=ext?'Projector connected. Your phone becomes the controller.':S.wall==='photo'?'Wall: my photo':'Wall: living room';
- $('pnote').textContent=ext?'A projector is connected, so Edit platforms sets up the projected wall.':'Hold the phone sideways for the photo, it fills the screen better.';
+const s0=()=>scr==='home';function draws(){document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.lvl));$('snd').setAttribute('aria-pressed',S.snd);$('snd').textContent=S.snd?'Sound on':'Sound off';$('size').value=S.size;
+ document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.wall));show('home',s0());$('photo').setAttribute('aria-pressed',S.wall==='photo');
+ $('wallname').textContent=ext?'Your real wall':S.wall==='photo'?'My photo':ROOMS[S.wall].n;$('wthumb').hidden=!!ext||S.wall==='photo';if(ROOMS[S.wall])$('wthumb').src='img/'+S.wall+'-s.jpg';$('setup').textContent=ext?'Set up the wall':'Choose a room';show('editP',!!ext||S.wall==='photo');
+ $('pnote').textContent=ext?'With a projector you fight on your real wall. Rooms are for playing on the phone.':'Rooms are for playing on the phone. With a projector you fight on your real wall.';
  $('undo').disabled=!hist.length;$('del').disabled=sel<0;show('auto',wall()==='photo');
  $('code').textContent=code;$('stP').classList.toggle('on',peer);$('stP').textContent=peer?'Your friend is in. They play Red':'Waiting for your friend to join';
  $('stD').classList.toggle('on',!!ext);$('stD').textContent=ext?'Projector connected':'Projector not connected';show('howto',!ext);$('start').disabled=!peer}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{wake();if(b.dataset.go==='edit')back=scr;if(b.dataset.go==='solo')role='solo';go(b.dataset.go)});let back='walls';
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{wake();if(b.dataset.go==='edit')back=scr;if(b.dataset.go==='walls')wback=scr;if(b.dataset.go==='solo')role='solo';go(b.dataset.go)});let back='walls',wback='home';$('wdone').onclick=()=>go(wback);$('setup').onclick=()=>{wake();if(ext){back='host';go('edit')}else{wback='host';go('walls')}};
+$('rgrid').replaceChildren(...Object.keys(ROOMS).map(k=>{const b=document.createElement('button'),i=new Image(),t=document.createElement('span');b.dataset.r=k;i.src='img/'+k+'-s.jpg';i.alt='';t.textContent=ROOMS[k].n;b.append(i,t);b.onclick=()=>{S.wall=k;save();enter('home');layout();draws()};return b}));
 $('done').onclick=()=>go(back);
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;save();draws()});
-$('snd').onclick=()=>{S.snd=!S.snd;save();wake();draws()};$('demo').onclick=()=>{S.wall='demo';save();enter('home');layout();draws()};
+$('snd').onclick=()=>{S.snd=!S.snd;save();wake();draws()};
 /* ---------- start, pause, quit ---------- */
 function play(mode){S.mode=mode;save();wake();hudKey='';hudNow=null;show('pm',false);go('play');order('start')}
 function order(d){ // the fight runs on the projector page when there is one
@@ -65,7 +66,7 @@ $('mq').onclick=()=>{if(role==='guest'){order('pause');leave();go('home')}else q
 /* ---------- what is on the controller ---------- */
 const NAMES=['Blue','Red'],GUN={blaster:'Shoot',bomb:'Throw',blade:'Slash'};let hp0=100;
 function hud(h){if(!h||!Array.isArray(h.p))return;const k=J(h);if(k===hudKey)return;hudKey=k;hudNow=h;
- [1,2].forEach(i=>{const p=h.p[i-1]||[100,null,0],e=$('hp'+i);e.querySelector('i').style.width=clamp(+p[0]||0,0,100)+'%';e.querySelector('.n').textContent=NAMES[i-1]+(S.mode===1&&role==='solo'?i===1?' (you)':' (bot)':i-1===me?' (you)':'');e.querySelector('.w').textContent=p[1]?String(p[1])[0].toUpperCase()+String(p[1]).slice(1)+' '+(p[2]|0):''});
+ [1,2].forEach(i=>{const p=h.p[i-1]||[100,null,0],e=$('hp'+i);e.querySelector('i').style.width=clamp(+p[0]||0,0,100)+'%';e.querySelector('u').style.width=clamp(+p[0]||0,0,100)+'%';e.querySelector('.n').textContent=NAMES[i-1]+(S.mode===1&&role==='solo'?i===1?' (you)':' (bot)':i-1===me?' (you)':'');e.querySelector('.w').textContent=p[1]?String(p[1])[0].toUpperCase()+String(p[1]).slice(1)+' '+(p[2]|0):''});
  const sc=h.sc||[0,0];$('sc').textContent=(sc[0]|0)+' : '+(sc[1]|0);
  const mine=h.p[me];if(mine){$('bA').textContent=GUN[mine[1]]||'Hit';if(mine[0]<hp0&&h.st==='fight')tap(mine[0]<=0?1:0);hp0=mine[0]}
  const done=h.ph==='done',won=sc[0]>sc[1]?0:1,remote=document.body.classList.contains('remote');

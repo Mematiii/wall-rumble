@@ -42,7 +42,7 @@ input[type=range]{accent-color:var(--blue);height:44px;margin:0;width:100%}
 .remote #stage{display:none}
 #hud{position:absolute;top:calc(10*var(--u));left:max(calc(16*var(--u)),env(safe-area-inset-left));right:max(calc(16*var(--u)),env(safe-area-inset-right));display:flex;gap:calc(12*var(--u));align-items:flex-start;pointer-events:none}
 .hp{flex:1;color:var(--c);font-weight:700;font-size:calc(14*var(--u));text-shadow:0 1px 3px #000}
-.hp .b{height:calc(14*var(--u));border-radius:9px;background:#0009;border:2px solid #fff3e655;overflow:hidden}.hp i{display:block;height:100%;width:100%;background:var(--c)}
+.hp .b{position:relative;height:calc(14*var(--u));border-radius:9px;background:#0009;border:2px solid #fff3e655;overflow:hidden}.hp i{position:relative;display:block;height:100%;width:100%;background:var(--c)}
 .hp .m{display:flex;justify-content:space-between;gap:8px;padding-top:2px}
 #hp2 i{margin-left:auto}#hp2 .m{flex-direction:row-reverse}
 #sc{font:400 calc(24*var(--u))/1.1 Bowlby,Impact,sans-serif;text-shadow:0 2px 4px #000;white-space:nowrap}
@@ -57,29 +57,36 @@ input[type=range]{accent-color:var(--blue);height:44px;margin:0;width:100%}
 #bA{--z:100;--f:20;--k:var(--red);--t:#3a0f04;--s:#a8452b;right:max(calc(96*var(--u)),calc(82*var(--u) + env(safe-area-inset-right)));bottom:calc(104*var(--u))}
 #bJ{--z:100;--f:20;--k:var(--blue);--t:#0b2a33;--s:#2a8ca8;right:max(calc(14*var(--u)),env(safe-area-inset-right));bottom:calc(26*var(--u))}
 #bD{--z:76;--f:16;--k:var(--gold);--t:#3a2602;--s:#a97f1c;right:max(calc(128*var(--u)),calc(114*var(--u) + env(safe-area-inset-right)));bottom:calc(16*var(--u))}
-body:not(.remote) .act{opacity:.88}body:not(.remote) #dpad{opacity:.62}
-#mid{position:absolute;left:34%;right:34%;top:34%;text-align:center;pointer-events:none}
+body:not(.remote) .act{opacity:.66}body:not(.remote) #dpad{opacity:.5}
+#home{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:1}
+#s-home h1{margin-top:-58px;position:relative;z-index:2;text-shadow:0 3px 0 #2b1714,0 0 18px #2b1714}
+#panel{position:relative;z-index:2}#panel:has(#s-home:not([hidden]))::before{content:"";position:absolute;left:-50vw;right:-50vw;top:-110px;height:111px;background:linear-gradient(#2b171400,#2b1714);pointer-events:none}
+#rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#rgrid button{padding:0 0 8px;overflow:hidden;font-size:14px;border-width:3px;border-radius:12px}#rgrid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:7px}#rgrid button[aria-pressed=true]{border-color:var(--blue)}
+#wpick{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:6px 14px 6px 6px;text-align:left}#wpick img{width:84px;height:48px;object-fit:cover;border-radius:9px}#wpick span{flex:1}#wpick em{font-style:normal;color:var(--soft)}
+.remote #play{border:0 solid transparent;border-image:url(img/console.jpg) 80 fill/calc(46*var(--u)) stretch;background:#2b1714}
+.hp u{position:absolute;inset:0;background:var(--ink);transition:width .45s .3s;text-decoration:none}#hp2 u{left:auto}
+#mid{position:absolute;left:34%;right:34%;top:21%;text-align:center;pointer-events:none}
 #mid strong{display:block;font:400 calc(34*var(--u))/1.05 Bowlby,Impact,sans-serif;color:var(--c)}#mid span{color:var(--soft);font-size:calc(16*var(--u))}
 #pm{position:absolute;inset:0;background:#1c0e0ce0;display:grid;place-items:center;z-index:4}
 #pm>div{width:min(360px,80%);display:grid;gap:8px}#pm h2{text-align:center;margin:0 0 4px}#pm button{min-height:46px}
 #toast{position:absolute;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:9;text-align:center;pointer-events:none}#toast span{display:inline-block;background:var(--ink);color:#2b1714;border-radius:12px;padding:10px 16px;font-weight:700}
-@media(orientation:landscape){body:not(.play) #app{flex-direction:row;padding-left:env(safe-area-inset-left)}body:not(.play) #panel{width:min(400px,50vw);align-self:center;max-height:100%;overflow:auto;margin:0}}
+@media(orientation:landscape){#s-home h1{margin-top:0}#panel::before{display:none}body:not(.play) #app{flex-direction:row;padding-left:env(safe-area-inset-left)}body:not(.play) #panel{width:min(400px,50vw);align-self:center;max-height:100%;overflow:auto;margin:0}}
 /* the projector page shows light only */
-.display,.display #app,.display #stage{background:#000;padding:0}.display #panel,.display #play{display:none}
+.display,.display #app,.display #stage{background:#000;padding:0}.display #panel,.display #home,.display #play{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
- <div id="stage"><canvas id="cv"></canvas><div id="say" role="status"></div></div>
+ <div id="stage"><canvas id="cv"></canvas><img id="home" src="img/home.jpg" alt=""><div id="say" role="status"></div></div>
  <div id="panel">
   <section id="s-home"><h1>Wall Rumble</h1>
    <button class="main" data-go="solo" style="width:100%">Solo</button>
    <div class="row"><button class="main two" data-go="multi">Multiplayer</button></div>
-   <div class="row"><button data-go="walls">My walls</button><button id="snd" aria-pressed="true">Sound</button></div></section>
+   <div class="row"><button data-go="walls">Rooms</button><button id="snd" aria-pressed="true">Sound</button></div></section>
   <section id="s-solo" hidden><h2>Solo</h2><p>Beat the bot. First to 3 rounds wins.</p>
    <div class="row"><button data-l="0">Easy</button><button data-l="1">Normal</button><button data-l="2">Hard</button></div>
-   <div id="wallname"></div>
+   <button id="wpick" data-go="walls"><img id="wthumb" alt=""><span id="wallname"></span><em>Change</em></button>
    <div class="row"><button data-go="home">Back</button><button class="main" id="fight">Fight</button></div></section>
   <section id="s-multi" hidden><h2>Multiplayer</h2><p>Two phones, one wall. One phone hosts and connects to the projector.</p>
    <button class="main" id="host" style="width:100%">Host a game</button>
@@ -87,13 +94,12 @@ body:not(.remote) .act{opacity:.88}body:not(.remote) #dpad{opacity:.62}
   <section id="s-host" hidden><h2>Room <span id="code"></span></h2>
    <div class="st" id="stP">Waiting for your friend to join</div><div class="st" id="stD">Projector not connected</div>
    <p id="howto">Plug in an HDMI adapter, or open Control Center and choose Screen Mirroring. Without one, the fight shows on this phone.</p>
-   <div class="row"><button data-go="edit">Set up the wall</button></div>
+   <div class="row"><button id="setup">Set up the wall</button></div>
    <div class="row"><button id="leaveH">Back</button><button class="main" id="start" disabled>Start</button></div></section>
   <section id="s-join" hidden><h2>Join a friend</h2><p id="jmsg"></p><div class="list" id="rooms"></div><div class="row"><button id="leaveJ">Back</button></div></section>
-  <section id="s-walls" hidden><h2>My walls</h2>
-   <div class="row"><button id="photo">Use my wall photo</button></div>
-   <div class="row"><button id="demo">Living room</button><button data-go="edit">Edit platforms</button></div>
-   <p id="pnote" style="margin-top:12px"></p><div class="row"><button data-go="home">Back</button></div></section>
+  <section id="s-walls" hidden><h2>Rooms</h2><div id="rgrid"></div>
+   <div class="row"><button id="photo">My own photo</button><button id="editP" data-go="edit">Edit platforms</button></div>
+   <p id="pnote" style="margin:10px 0 0"></p><div class="row"><button class="main" id="wdone">Done</button></div></section>
   <section id="s-edit" hidden><p id="ehelp"></p>
    <div class="row" style="margin-top:0"><button id="auto">Find</button><button id="undo">Undo</button><button id="del">Delete</button><button id="clear">Clear</button></div>
    <div class="row l"><label for="size">Fighter size</label><input type="range" id="size" min="50" max="150" step="2"></div>
@@ -103,15 +109,16 @@ body:not(.remote) .act{opacity:.88}body:not(.remote) #dpad{opacity:.62}
   <div id="mid" hidden><strong></strong><span></span></div>
   <div id="dpad" role="group" aria-label="Directions"><b id="dU">Jump</b><b id="dL">Left</b><b id="dC"></b><b id="dR">Right</b><b id="dD">Drop</b></div>
   <button class="act" id="bD">Dash</button><button class="act" id="bA">Hit</button><button class="act" id="bJ">Jump</button>
-  <div id="hud"><div class="hp" id="hp1" style="--c:var(--blue)"><div class="b"><i></i></div><div class="m"><span class="n">Blue</span><span class="w"></span></div></div>
+  <div id="hud"><div class="hp" id="hp1" style="--c:var(--blue)"><div class="b"><u></u><i></i></div><div class="m"><span class="n">Blue</span><span class="w"></span></div></div>
    <div id="sc">0 : 0</div>
-   <div class="hp" id="hp2" style="--c:var(--red)"><div class="b"><i></i></div><div class="m"><span class="n">Red</span><span class="w"></span></div></div>
+   <div class="hp" id="hp2" style="--c:var(--red)"><div class="b"><u></u><i></i></div><div class="m"><span class="n">Red</span><span class="w"></span></div></div>
    <button id="menu">Menu</button></div>
   <div id="pm" hidden><div><h2 id="pmt">Paused</h2><button class="main" id="mres">Resume</button><button id="mre">Restart match</button><button id="mq">Quit to menu</button></div></div>
  </div>
  <div id="toast" role="status"></div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
+<script src="sound.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
