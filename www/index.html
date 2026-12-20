@@ -43,6 +43,7 @@ input[type=range]{accent-color:var(--blue);height:44px;margin:0;width:100%}
 #hud{position:absolute;top:calc(10*var(--u));left:max(calc(16*var(--u)),env(safe-area-inset-left));right:max(calc(16*var(--u)),env(safe-area-inset-right));display:flex;gap:calc(12*var(--u));align-items:flex-start;pointer-events:none}
 .hp{flex:1;color:var(--c);font-weight:700;font-size:calc(14*var(--u));text-shadow:0 1px 3px #000}
 .hp .b{position:relative;height:calc(14*var(--u));border-radius:9px;background:#0009;border:2px solid #fff3e655;overflow:hidden}.hp i{position:relative;display:block;height:100%;width:100%;background:var(--c)}
+.hp s{display:block;height:calc(6*var(--u));margin-top:calc(3*var(--u));border-radius:9px;background:var(--gold);width:0;text-decoration:none;transition:width .2s}#hp2 s{margin-left:auto}.hp s.full{animation:glow .5s infinite alternate}@keyframes glow{to{filter:brightness(1.5);box-shadow:0 0 10px var(--gold)}}
 .hp .m{display:flex;justify-content:space-between;gap:8px;padding-top:2px}
 #hp2 i{margin-left:auto}#hp2 .m{flex-direction:row-reverse}
 #sc{font:400 calc(24*var(--u))/1.1 Bowlby,Impact,sans-serif;text-shadow:0 2px 4px #000;white-space:nowrap}
@@ -57,12 +58,15 @@ input[type=range]{accent-color:var(--blue);height:44px;margin:0;width:100%}
 #bA{--z:100;--f:20;--k:var(--red);--t:#3a0f04;--s:#a8452b;right:max(calc(96*var(--u)),calc(82*var(--u) + env(safe-area-inset-right)));bottom:calc(104*var(--u))}
 #bJ{--z:100;--f:20;--k:var(--blue);--t:#0b2a33;--s:#2a8ca8;right:max(calc(14*var(--u)),env(safe-area-inset-right));bottom:calc(26*var(--u))}
 #bD{--z:76;--f:16;--k:var(--gold);--t:#3a2602;--s:#a97f1c;right:max(calc(128*var(--u)),calc(114*var(--u) + env(safe-area-inset-right)));bottom:calc(16*var(--u))}
+#bP{--z:82;--f:16;--t:#1c0e0c;--s:#0007;right:max(calc(12*var(--u)),env(safe-area-inset-right));bottom:calc(142*var(--u));overflow:hidden}#bP::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#1c0e0ccc calc(var(--w,0)*1turn),transparent 0);pointer-events:none}#bP.ready{animation:pop .45s infinite alternate;opacity:1!important}@keyframes pop{to{transform:scale(1.1);box-shadow:0 0 calc(22*var(--u)) var(--k)}}
 body:not(.remote) .act{opacity:.66}body:not(.remote) #dpad{opacity:.5}
 #home{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:1}
 #s-home h1{margin-top:-58px;position:relative;z-index:2;text-shadow:0 3px 0 #2b1714,0 0 18px #2b1714}
 #panel{position:relative;z-index:2}#panel:has(#s-home:not([hidden]))::before{content:"";position:absolute;left:-50vw;right:-50vw;top:-110px;height:111px;background:linear-gradient(#2b171400,#2b1714);pointer-events:none}
 #rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#rgrid button{padding:0 0 8px;overflow:hidden;font-size:14px;border-width:3px;border-radius:12px}#rgrid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:7px}#rgrid button[aria-pressed=true]{border-color:var(--blue)}
-#wpick{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:6px 14px 6px 6px;text-align:left}#wpick img{width:84px;height:48px;object-fit:cover;border-radius:9px}#wpick span{flex:1}#wpick em{font-style:normal;color:var(--soft)}
+#wpick,.hpick{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 5px;text-align:left;font-size:16px}#wpick img{width:56px;height:50px;object-fit:cover;border-radius:9px;flex:none}.hpick canvas{width:46px;height:50px;flex:none}#wpick span,.hpick span{flex:1}
+#hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#hgrid button{padding:2px 0 9px;font-size:16px;border-width:3px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(color-mix(in srgb,var(--c) 22%,var(--bg)),var(--panel))}#hgrid canvas{width:100%;height:96px}#hgrid button[aria-pressed=true]{border-color:var(--c);color:var(--ink);background:linear-gradient(color-mix(in srgb,var(--c) 55%,var(--bg)),var(--panel))}
+#hinfo{min-height:104px;padding-top:12px}#hinfo p{margin:0 0 6px;line-height:1.35}#hinfo strong{color:var(--c);display:block}
 .remote #play{border:0 solid transparent;border-image:url(img/console.jpg) 80 fill/calc(46*var(--u)) stretch;background:#2b1714}
 .hp u{position:absolute;inset:0;background:var(--ink);transition:width .45s .3s;text-decoration:none}#hp2 u{left:auto}
 #mid{position:absolute;left:34%;right:34%;top:21%;text-align:center;pointer-events:none}
@@ -86,7 +90,7 @@ body:not(.remote) .act{opacity:.66}body:not(.remote) #dpad{opacity:.5}
    <div class="row"><button data-go="walls">Rooms</button><button id="snd" aria-pressed="true">Sound</button></div></section>
   <section id="s-solo" hidden><h2>Solo</h2><p>Beat the bot. First to 3 rounds wins.</p>
    <div class="row"><button data-l="0">Easy</button><button data-l="1">Normal</button><button data-l="2">Hard</button></div>
-   <button id="wpick" data-go="walls"><img id="wthumb" alt=""><span id="wallname"></span><em>Change</em></button>
+   <div class="row"><button class="hpick" aria-label="Fighter"><canvas></canvas><span></span></button><button id="wpick" data-go="walls"><img id="wthumb" alt=""><span id="wallname"></span></button></div>
    <div class="row"><button data-go="home">Back</button><button class="main" id="fight">Fight</button></div></section>
   <section id="s-multi" hidden><h2>Multiplayer</h2><p>Two phones, one wall. One phone hosts and connects to the projector.</p>
    <button class="main" id="host" style="width:100%">Host a game</button>
@@ -94,9 +98,10 @@ body:not(.remote) .act{opacity:.66}body:not(.remote) #dpad{opacity:.5}
   <section id="s-host" hidden><h2>Room <span id="code"></span></h2>
    <div class="st" id="stP">Waiting for your friend to join</div><div class="st" id="stD">Projector not connected</div>
    <p id="howto">Plug in an HDMI adapter, or open Control Center and choose Screen Mirroring. Without one, the fight shows on this phone.</p>
-   <div class="row"><button id="setup">Set up the wall</button></div>
+   <div class="row"><button class="hpick"><canvas></canvas><span></span></button><button id="setup">Set up the wall</button></div>
    <div class="row"><button id="leaveH">Back</button><button class="main" id="start" disabled>Start</button></div></section>
-  <section id="s-join" hidden><h2>Join a friend</h2><p id="jmsg"></p><div class="list" id="rooms"></div><div class="row"><button id="leaveJ">Back</button></div></section>
+  <section id="s-join" hidden><h2>Join a friend</h2><p id="jmsg"></p><div class="list" id="rooms"></div><div class="row"><button class="hpick"><canvas></canvas><span></span></button><button id="leaveJ">Back</button></div></section>
+  <section id="s-hero" hidden><h2>Pick a fighter</h2><div id="hgrid"></div><div id="hinfo"></div><button class="main" id="hdone" style="width:100%">Done</button></section>
   <section id="s-walls" hidden><h2>Rooms</h2><div id="rgrid"></div>
    <div class="row"><button id="photo">My own photo</button><button id="editP" data-go="edit">Edit platforms</button></div>
    <p id="pnote" style="margin:10px 0 0"></p><div class="row"><button class="main" id="wdone">Done</button></div></section>
@@ -108,10 +113,10 @@ body:not(.remote) .act{opacity:.66}body:not(.remote) #dpad{opacity:.5}
  <div id="play" hidden>
   <div id="mid" hidden><strong></strong><span></span></div>
   <div id="dpad" role="group" aria-label="Directions"><b id="dU">Jump</b><b id="dL">Left</b><b id="dC"></b><b id="dR">Right</b><b id="dD">Drop</b></div>
-  <button class="act" id="bD">Dash</button><button class="act" id="bA">Hit</button><button class="act" id="bJ">Jump</button>
-  <div id="hud"><div class="hp" id="hp1" style="--c:var(--blue)"><div class="b"><u></u><i></i></div><div class="m"><span class="n">Blue</span><span class="w"></span></div></div>
+  <button class="act" id="bP"><span>Power</span></button><button class="act" id="bD">Dash</button><button class="act" id="bA">Hit</button><button class="act" id="bJ">Jump</button>
+  <div id="hud"><div class="hp" id="hp1" style="--c:var(--blue)"><div class="b"><u></u><i></i></div><s></s><div class="m"><span class="n">Blue</span><span class="w"></span></div></div>
    <div id="sc">0 : 0</div>
-   <div class="hp" id="hp2" style="--c:var(--red)"><div class="b"><u></u><i></i></div><div class="m"><span class="n">Red</span><span class="w"></span></div></div>
+   <div class="hp" id="hp2" style="--c:var(--red)"><div class="b"><u></u><i></i></div><s></s><div class="m"><span class="n">Red</span><span class="w"></span></div></div>
    <button id="menu">Menu</button></div>
   <div id="pm" hidden><div><h2 id="pmt">Paused</h2><button class="main" id="mres">Resume</button><button id="mre">Restart match</button><button id="mq">Quit to menu</button></div></div>
  </div>
